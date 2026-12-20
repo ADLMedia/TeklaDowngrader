@@ -1,0 +1,77 @@
+name: Hata Bildirimi (Bug Report)
+description: Dönüşüm hatası, Tekla 19.0 açılış sorunu veya arayüz hatası bildirin.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hata bildirdiğiniz için teşekkürler. Lütfen özel müşteri modellerini veya kişisel dosya yollarını paylaşmadığınızdan emin olun.
+
+  - type: dropdown
+    id: tekla_version
+    attributes:
+      label: Kaynak Tekla Structures Sürümü
+      description: Dönüştürmeye çalıştığınız model hangi Tekla sürümünde oluşturuldu?
+      options:
+        - Tekla Structures 2026
+        - Tekla Structures 2025
+        - Tekla Structures 2024
+        - Tekla Structures 2020–2023
+        - Tekla Structures 2016–2019
+        - Tekla Structures 2027+
+        - Diğer / Bilinmiyor
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: Tekla Downgrader Sürümü
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: İşletim Sistemi
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: options_used
+    attributes:
+      label: Kullanılan Dönüşüm Seçenekleri
+      options:
+        - label: Desteklenmeyen makroları otomatik patlat
+        - label: Tüm makroları patlat
+        - label: Görünümleri aktar
+        - label: Ondalık sıfırları düzelt
+        - label: Levha profili düzelt (BL -> PL)
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Sorunun Açıklaması ve Yeniden Üretme Adımları
+      description: Ne yaptınız, ne beklediniz ve gerçekte ne oldu? (Örn. Tekla 19.0 açılırken kapandı, aks gelmedi, belirli bir makro hatalı dönüştü.)
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Hata Günlüğü (Günlük Çekmecesi veya downgader.log)
+      description: Kişisel klasör yollarını gizleyerek ilgili günlük satırlarını buraya yapıştırın.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: Gizlilik Kontrolü
+      options:
+        - label: Paylaştığım günlük veya ekran görüntülerinde gizli müşteri modeli ya da hassas kişisel veri bulunmadığını onaylıyorum.
+          required: true

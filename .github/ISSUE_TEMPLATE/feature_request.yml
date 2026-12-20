@@ -1,0 +1,28 @@
+name: Özellik İsteği (Feature Request)
+description: Yeni özellik, makro/bileşen desteği veya sürüm uyumluluğu önerin.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: İhtiyaç / Problem
+      description: Hangi iş akışını kolaylaştırmak veya hangi eksikliği gidermek istiyorsunuz?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Önerilen Çözüm
+      description: Özelliğin nasıl çalışmasını beklersiniz? (Makro/bileşen desteği ise bileşen numarası veya adını belirtin.)
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Ek Bağlam
+      description: İlgili Tekla sürümü, alternatif yöntemler veya ek notlar.
+    validations:
+      required: false

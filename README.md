@@ -12,8 +12,8 @@
   <a href="https://github.com/ADLMedia/TeklaDowngrader/releases/latest">
     <img src="https://img.shields.io/github/v/release/ADLMedia/TeklaDowngrader?color=0D9488&label=S%C3%BCr%C3%BCm" alt="Latest Release" />
   </a>
-  <a href="https://github.com/ADLMedia/TeklaDowngrader/actions/workflows/release.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ADLMedia/TeklaDowngrader/release.yml?label=CI%20%2F%20Build" alt="CI Status" />
+  <a href="https://github.com/ADLMedia/TeklaDowngrader/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ADLMedia/TeklaDowngrader/ci.yml?label=CI" alt="CI Status" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0D9488" alt="Windows" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB" alt="Python" />
@@ -107,14 +107,19 @@ python -m PyInstaller --noconfirm --clean TeklaDowngrader.spec
 ```text
 TeklaDowngrader/
 ├── app.py                              # Uygulama giriş noktası
+├── pyproject.toml                      # Proje meta verileri, bağımlılıklar ve lint ayarları
 ├── TeklaDowngrader.spec                # PyInstaller tek dosya .exe yapılandırması
-├── requirements.txt                    # Python bağımlılıkları
+├── requirements.txt                    # Python çalışma zamanı bağımlılıkları
 ├── CHANGELOG.md                        # Sürüm geçmişi
+├── CONTRIBUTING.md                     # Katkıda bulunma rehberi
+├── SECURITY.md                         # Güvenlik politikası ve bildirim süreci
+├── THIRD_PARTY_LICENSES.md             # Üçüncü taraf lisans bildirimleri (PySide6 LGPLv3 vb.)
 ├── LICENSE                             # MIT Lisansı
 ├── assets/
 │   ├── app_icon.ico                    # Windows uygulama ikonu
 │   └── app_logo.png                    # Uygulama logosu
 ├── docs/
+│   ├── ARCHITECTURE.md                 # İkili veritabanı çözümleme ve Safe Explode mimarisi
 │   └── screenshot.png                  # Arayüz ekran görüntüsü
 ├── src/
 │   └── tekla_downgrader/
@@ -131,13 +136,25 @@ TeklaDowngrader/
 ├── tests/
 │   └── test_engine.py                  # Motor, sürüm algılama ve ileri uyumluluk testleri
 └── .github/
+    ├── ISSUE_TEMPLATE/                 # Hata bildirimi ve özellik isteği şablonları
+    ├── pull_request_template.md        # Pull Request kontrol listesi
     └── workflows/
-        └── release.yml                 # Otomatik test, Windows build ve GitHub Release CI
+        ├── ci.yml                      # Push / PR birim testleri ve sözdizimi/lint CI
+        └── release.yml                 # Etiket (v*) bazlı Windows .exe build ve GitHub Release
 ```
+
+Teknik ayrıntılar (`.db1` / `xslib.db1` ikili biçimi, `table_type_id` çözümleme ve Safe Explode akışı) için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) belgesine göz atabilirsiniz.
 
 ---
 
 ## Lisans
 
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.  
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır. Üçüncü taraf bileşenlerin (PySide6 / Qt LGPLv3, PyInstaller vb.) lisans bilgileri için [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) dosyasına bakın.  
 *Tekla Structures, Trimble Inc.'in tescilli ticari markasıdır. Bu proje bağımsız bir açık kaynak araçtır ve Trimble Inc. ile resmi bir bağlantısı yoktur.*
+
+---
+
+## ADLMedia Tekla Araçları
+
+- **[FerroCore](https://github.com/ADLMedia/FerroCore):** Tekla Structures (19.0–2026.0) için çelik metraj, stok düşümü ve 2D CAD Kesim Föyü PDF uygulaması.
+- **[Lyta](https://github.com/ADLMedia/Lyta):** Tekla NC dosyalarını ProNest ve DXF tabanlı nesting yazılımlarına uygun biçime dönüştüren araç.
