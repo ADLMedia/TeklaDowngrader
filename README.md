@@ -1,3 +1,5 @@
+🌐 **English** | [Türkçe](docs/README.tr.md)
+
 <p align="center">
   <img src="assets/app_logo.png" alt="Tekla Downgrader Logo" width="96" />
 </p>
@@ -5,12 +7,12 @@
 <h1 align="center">Tekla Downgrader</h1>
 
 <p align="center">
-  Yeni sürüm <strong>Tekla Structures</strong> modellerini (2016–2026 ve sonrası) <strong>Tekla Structures 19.0</strong> biçimine dönüştüren açık kaynaklı Windows masaüstü uygulaması.
+  Open-source Windows desktop application that downgrades newer <strong>Tekla Structures</strong> models (2016–2026 and future releases) to <strong>Tekla Structures 19.0</strong> format.
 </p>
 
 <p align="center">
   <a href="https://github.com/ADLMedia/TeklaDowngrader/releases/latest">
-    <img src="https://img.shields.io/github/v/release/ADLMedia/TeklaDowngrader?color=0D9488&label=S%C3%BCr%C3%BCm" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/ADLMedia/TeklaDowngrader?color=0D9488&label=Release" alt="Latest Release" />
   </a>
   <a href="https://github.com/ADLMedia/TeklaDowngrader/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/ADLMedia/TeklaDowngrader/ci.yml?label=CI" alt="CI Status" />
@@ -18,65 +20,65 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0D9488" alt="Windows" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB" alt="Python" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/Lisans-MIT-16A34A" alt="MIT License" />
+    <img src="https://img.shields.io/badge/License-MIT-16A34A" alt="MIT License" />
   </a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tekla Downgrader Arayüzü" width="700" />
+  <img src="docs/screenshot.png" alt="Tekla Downgrader Interface" width="700" />
 </p>
 
 ---
 
-## Öne Çıkan Özellikler
+## Key Features
 
-- **Dinamik Sürüm ve İleriye Dönük Uyumluluk:** Tekla'nın ikili `.db1` / `xslib.db1` dosyalarını sabit tablo indeksleri yerine kalıcı 4-baytlık **`table_type_id`** imzaları ve uyarlanabilir satır boyutlarıyla çözer. Tüm ara sürümler (v19.0 üstü) ve büyük format kırılması olmadıkça gelecek Tekla sürümleriyle (2027+) uyumlu çalışır.
-- **Akıllı Makro Patlatma (Safe Explode):** Tekla 19.0'da bulunmayan sistem bileşenlerini, plugin'leri veya özel bileşenleri otomatik tespit eder; bileşen kapsayıcısını güvenli biçimde patlatırken tüm alt parçaları, levhaları, kesimleri, cıvataları ve kaynakları korur.
-- **Tam Model Aktarımı:** Parçalar, poligon levhalar, kesimler, cıvatalar, kaynaklar, akslar (grid), fazlar, kullanıcı tanımlı öznitelikler (UDA), `xslib.db1` özel bileşen kütüphanesi, `.db2` numaralandırma veritabanı ve model görünümleri (view & filtreler).
-- **Otomatik Onarımlar:**
-  - Ölçü birimlerinde oluşan fazla ondalık sıfırlarını (`XS_UNITDECIMALS_*`) düzeltir.
-  - Levha profil adlarındaki `BL` → `PL` dönüşümünü otomatik onarır.
-  - Aks koordinatlarındaki virgüllü ondalıkları ve eksik aks düzlemlerini Tekla 19.0 formatına uyarlar.
-- **Minimalist PySide6 (Qt 6) Arayüz:** Sürükle-bırak model seçimi, anlık model analizi, arka planda donmadan çalışan dönüşüm motoru ve sağdan açılan ayrıntılı günlük çekmecesi.
+- **Dynamic Version & Forward Compatibility:** Parses binary `.db1` / `xslib.db1` files using permanent 4-byte **`table_type_id`** signatures and adaptive row-size migration instead of hardcoded table indices. Supports all intermediate versions (`> v19.0`) and remains forward-compatible with future Tekla releases (`2027+`) as long as Tekla keeps its core binary table container.
+- **Smart Macro Explode (Safe Explode):** Automatically detects system components, plugins, and custom components unsupported in Tekla 19.0; strips the component wrapper safely while preserving all child parts, plates, cuts, bolts, and welds as standalone model objects.
+- **Full Model Migration:** Converts parts, contour plates, cuts, bolts, welds, grids, phases, user-defined attributes (UDAs), `xslib.db1` custom component libraries, `.db2` numbering databases, and model views (including view filters).
+- **Automatic Post-Conversion Fixes:**
+  - Repairs excessive trailing decimal zeros (`XS_UNITDECIMALS_*`).
+  - Fixes plate profile prefixes (`BL` → `PL`).
+  - Normalizes comma decimal separators in grid coordinates and restores missing grid planes for Tekla 19.0.
+- **Minimalist PySide6 (Qt 6) Desktop UI:** Drag-and-drop model selection, instant pre-conversion analysis, non-blocking background worker threads, and a slide-out log drawer.
 
 ---
 
-## Tekla Sürüm Uyumluluk Matrisi
+## Tekla Version Compatibility Matrix
 
-| Kaynak Tekla Sürümü | Veritabanı (`.db1`) Sürümü | Durum | Notlar |
+| Source Tekla Version | Database (`.db1`) Version | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| **Tekla Structures 19.0** | `7.82` | Hedef Sürüm | Zaten v19.0 olduğu için dönüştürme gerekmez. |
-| **Tekla Structures 20.0 – 2024** | `> 7.82` – `9.5x` | **Desteklenir** | Dinamik `table_type_id` ve uyarlanabilir satır göçü ile otomatik işlenir. |
-| **Tekla Structures 2025** | `9.60` | **Doğrulandı** | Parça, cıvata, aks, makro ve görünüm (`1376B`) aktarımı gerçek modellerde test edildi. |
-| **Tekla Structures 2026** | `9.66` | **Doğrulandı** | Tüm tablolar, özel bileşenler, `.db2`, `options_model.db` ve görünümler (`1416B`) doğrulandı. |
-| **Tekla Structures 2027+** | `> 9.66` | **İleriye Dönük Uyumlu*** | \*Tekla, temel ikili tablo yapısını (gzip/tablo çerçevesi ve kalıcı `table_type_id` alanlarını) kökten değiştirmediği sürece ek sürüm kodu gerekmeden çalışır. |
+| **Tekla Structures 19.0** | `7.82` | Target Version | Already v19.0; no downgrade required. |
+| **Tekla Structures 20.0 – 2024** | `> 7.82` – `9.5x` | **Supported** | Handled automatically via dynamic `table_type_id` lookup and adaptive row migration. |
+| **Tekla Structures 2025** | `9.60` | **Verified** | Parts, bolts, grids, macros, and `1376B` views verified on production models. |
+| **Tekla Structures 2026** | `9.66` | **Verified** | All tables, custom components, `.db2`, `options_model.db`, and `1416B` views verified. |
+| **Tekla Structures 2027+** | `> 9.66` | **Forward Compatible*** | \*Works without version-specific patches as long as Tekla preserves its gzip/table framing and permanent `table_type_id` trailers. |
 
 > [!NOTE]
-> **İleriye dönük uyumluluk sınırı:** Gelecek bir Tekla sürümü mevcut bir tablonun sonuna yeni alanlar eklerse veya yeni tablolar ekleyip indeksleri kaydırırsa motor bunu otomatik tolere eder. Ancak Tekla veritabanı konteynerini tamamen değiştirirse (ör. SQLite/şifreli yeni motor) yeni bir güncelleme gerekir.
+> **Forward-compatibility boundary:** If a future Tekla release appends new columns to existing rows or inserts new tables (shifting table indices), the engine tolerates it automatically. Only a fundamental database container change (e.g., migrating to an encrypted or SQLite backend) would require an engine update.
 
 ---
 
-## İndirme ve Kullanım (Son Kullanıcı)
+## Download & Usage (End Users)
 
-Python kurulumu gerekmez.
+No Python installation is required.
 
-1. [**Releases**](https://github.com/ADLMedia/TeklaDowngrader/releases/latest) sayfasından `TeklaDowngrader.exe` dosyasını indirin.
-2. Uygulamayı çalıştırın ve dönüştürmek istediğiniz Tekla model klasörünü pencereye sürükleyip bırakın (veya **veya seç** ile klasörü gösterin).
-3. Hedef klasörü kontrol edin (varsayılan olarak `<ModelAdı>_v19` oluşturulur; kaynak klasör hiçbir zaman değiştirilmez).
-4. **v19'a Dönüştür** butonuna tıklayın ve tamamlandığında **Klasörü Aç** ile oluşan modeli Tekla Structures 19.0'da açın.
+1. Download `TeklaDowngrader.exe` from the [**Releases**](https://github.com/ADLMedia/TeklaDowngrader/releases/latest) page.
+2. Launch the application and drag & drop your Tekla model folder onto the window (or click **Select**).
+3. Review the output directory (defaults to `<ModelName>_v19`; the source model folder is never modified).
+4. Click **Convert to v19**, and once complete, open the generated folder in Tekla Structures 19.0.
 
 > [!IMPORTANT]
-> Dönüşüm işlemi kaynak model klasörünü yalnızca **okur**, üzerine yazmaz. Yine de önemli projelerde işlem öncesinde model yedeğinizi saklamanız önerilir.
+> The conversion engine opens the source model folder **read-only** and never overwrites it. Keeping a backup of critical production models before conversion is still recommended.
 
 ---
 
-## Geliştirici Kurulumu ve Derleme
+## Developer Setup & Build
 
-### Gereksinimler
+### Requirements
 - Windows 10 / 11
-- Python 3.11 veya üzeri
+- Python 3.11 or higher
 
-### Kaynak Koddan Çalıştırma
+### Run from Source
 
 ```powershell
 git clone https://github.com/ADLMedia/TeklaDowngrader.git
@@ -87,74 +89,76 @@ pip install -r requirements.txt
 python app.py
 ```
 
-### Birim Testlerini Çalıştırma
+### Run Unit Tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-### Tek Dosya `.exe` Derleme (PyInstaller)
+### Build Standalone Windows `.exe` (PyInstaller)
 
 ```powershell
 python -m PyInstaller --noconfirm --clean TeklaDowngrader.spec
-# Çıktı: dist\TeklaDowngrader.exe
+# Output: dist\TeklaDowngrader.exe
 ```
 
 ---
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 TeklaDowngrader/
-├── app.py                              # Uygulama giriş noktası
-├── pyproject.toml                      # Proje meta verileri, bağımlılıklar ve lint ayarları
-├── TeklaDowngrader.spec                # PyInstaller tek dosya .exe yapılandırması
-├── requirements.txt                    # Python çalışma zamanı bağımlılıkları
-├── CHANGELOG.md                        # Sürüm geçmişi
-├── CONTRIBUTING.md                     # Katkıda bulunma rehberi
-├── SECURITY.md                         # Güvenlik politikası ve bildirim süreci
-├── THIRD_PARTY_LICENSES.md             # Üçüncü taraf lisans bildirimleri (PySide6 LGPLv3 vb.)
-├── LICENSE                             # MIT Lisansı
+├── app.py                              # Application entry point
+├── pyproject.toml                      # Project metadata, dependencies, and lint config
+├── TeklaDowngrader.spec                # PyInstaller single-file .exe spec
+├── requirements.txt                    # Python runtime dependencies
+├── README.md                           # English README (primary)
+├── LICENSE                             # MIT License
 ├── assets/
-│   ├── app_icon.ico                    # Windows uygulama ikonu
-│   └── app_logo.png                    # Uygulama logosu
+│   ├── app_icon.ico                    # Windows application icon
+│   └── app_logo.png                    # Application logo
 ├── docs/
-│   ├── ARCHITECTURE.md                 # İkili veritabanı çözümleme ve Safe Explode mimarisi
-│   └── screenshot.png                  # Arayüz ekran görüntüsü
+│   ├── README.tr.md                    # Turkish documentation
+│   ├── ARCHITECTURE.md                 # Binary DB parsing & Safe Explode architecture
+│   ├── CHANGELOG.md                    # Release history
+│   ├── THIRD_PARTY_LICENSES.md         # Third-party license notices (PySide6 LGPLv3, etc.)
+│   └── screenshot.png                  # UI screenshot
 ├── src/
 │   └── tekla_downgrader/
-│       ├── __init__.py                 # Paket sürümü (v1.0.0) ve başlatıcı
-│       ├── engine.py                   # Dinamik ikili veritabanı dönüştürme motoru
-│       ├── v19_components.py           # Tekla 19.0 sistem bileşen ve plugin kayıt listesi
-│       ├── main_window.py              # PySide6 ana pencere
-│       ├── theme.py                    # Renk paleti, QSS stili ve SVG ikonlar
-│       ├── worker.py                   # QThread analiz ve dönüşüm işçileri
+│       ├── __init__.py                 # Package version (v1.0.0) and launcher
+│       ├── engine.py                   # Dynamic binary database downgrade engine
+│       ├── v19_components.py           # Tekla 19.0 system component & plugin registry
+│       ├── main_window.py              # PySide6 main window
+│       ├── theme.py                    # Color tokens, QSS stylesheet, and inline SVG icons
+│       ├── worker.py                   # QThread scan and conversion workers
 │       └── widgets/
-│           ├── drop_card.py            # İki durumlu sürükle-bırak ve özet kartı
-│           ├── toggle.py               # Animasyonlu pill toggle bileşeni
-│           └── log_drawer.py           # Sağdan açılan günlük çekmecesi
+│           ├── drop_card.py            # Two-state drag-and-drop & summary card
+│           ├── toggle.py               # Animated pill toggle widget
+│           └── log_drawer.py           # Slide-out log drawer
 ├── tests/
-│   └── test_engine.py                  # Motor, sürüm algılama ve ileri uyumluluk testleri
+│   └── test_engine.py                  # Engine, version detection & forward-compat tests
 └── .github/
-    ├── ISSUE_TEMPLATE/                 # Hata bildirimi ve özellik isteği şablonları
-    ├── pull_request_template.md        # Pull Request kontrol listesi
+    ├── CONTRIBUTING.md                 # Contribution guidelines
+    ├── SECURITY.md                     # Security policy & vulnerability reporting
+    ├── ISSUE_TEMPLATE/                 # Bug report and feature request forms
+    ├── pull_request_template.md        # Pull request checklist
     └── workflows/
-        ├── ci.yml                      # Push / PR birim testleri ve sözdizimi/lint CI
-        └── release.yml                 # Etiket (v*) bazlı Windows .exe build ve GitHub Release
+        ├── ci.yml                      # Push / PR unit tests and syntax/lint CI
+        └── release.yml                 # Tag-triggered (v*) Windows .exe build & Release
 ```
 
-Teknik ayrıntılar (`.db1` / `xslib.db1` ikili biçimi, `table_type_id` çözümleme ve Safe Explode akışı) için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) belgesine göz atabilirsiniz.
+For technical details on `.db1` / `xslib.db1` binary framing, dynamic `table_type_id` resolution, and Safe Explode, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). See also [docs/CHANGELOG.md](docs/CHANGELOG.md), [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), and [.github/SECURITY.md](.github/SECURITY.md).
 
 ---
 
-## Lisans
+## License
 
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır. Üçüncü taraf bileşenlerin (PySide6 / Qt LGPLv3, PyInstaller vb.) lisans bilgileri için [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) dosyasına bakın.  
-*Tekla Structures, Trimble Inc.'in tescilli ticari markasıdır. Bu proje bağımsız bir açık kaynak araçtır ve Trimble Inc. ile resmi bir bağlantısı yoktur.*
+This project is licensed under the [MIT License](LICENSE). For third-party component notices (PySide6 / Qt LGPLv3, PyInstaller, etc.), see [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md).  
+*Tekla Structures is a registered trademark of Trimble Inc. This project is an independent open-source tool and is not affiliated with Trimble Inc.*
 
 ---
 
-## ADLMedia Tekla Araçları
+## ADLMedia Tekla Tools
 
-- **[FerroCore](https://github.com/ADLMedia/FerroCore):** Tekla Structures (19.0–2026.0) için çelik metraj, stok düşümü ve 2D CAD Kesim Föyü PDF uygulaması.
-- **[Lyta](https://github.com/ADLMedia/Lyta):** Tekla NC dosyalarını ProNest ve DXF tabanlı nesting yazılımlarına uygun biçime dönüştüren araç.
+- **[FerroCore](https://github.com/ADLMedia/FerroCore):** Steel take-off, inventory deduction, and 2D CAD cutting list PDF application for Tekla Structures (19.0–2026.0).
+- **[Lyta](https://github.com/ADLMedia/Lyta):** Utility that converts Tekla NC files for ProNest and DXF-based nesting software.

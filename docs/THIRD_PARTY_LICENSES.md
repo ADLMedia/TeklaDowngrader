@@ -1,6 +1,6 @@
 # Third-Party Licenses & Notices
 
-**Tekla Downgrader** is licensed under the **MIT License** (see [LICENSE](LICENSE)).
+**Tekla Downgrader** is licensed under the **MIT License** (see [LICENSE](../LICENSE)).
 
 The application and its standalone Windows distribution (`TeklaDowngrader.exe`) rely on or are packaged with the following third-party open-source components.
 
@@ -39,7 +39,7 @@ In accordance with LGPL-3.0:
 
 1. **Dynamic Linking & Relinking / Replacement:**
    - The full source code of Tekla Downgrader is publicly available under the MIT License in this repository.
-   - Any user can run Tekla Downgrader against a different or user-modified compatible version of PySide6 / Qt 6 simply by installing their preferred PySide6 version in a Python `3.11+` environment and running `python app.py`, or by rebuilding `TeklaDowngrader.exe` using the included [`TeklaDowngrader.spec`](TeklaDowngrader.spec).
+   - Any user can run Tekla Downgrader against a different or user-modified compatible version of PySide6 / Qt 6 simply by installing their preferred PySide6 version in a Python `3.11+` environment and running `python app.py`, or by rebuilding `TeklaDowngrader.exe` using the included [`TeklaDowngrader.spec`](../TeklaDowngrader.spec).
 2. **Source Availability:**
    - Official PySide6 / Qt for Python source code: https://code.qt.io/cgit/pyside/pyside-setup.git/
    - Official Qt 6 source code: https://download.qt.io/official_releases/qt/
