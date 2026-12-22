@@ -164,6 +164,9 @@ class ModelDropCard(QFrame):
             elif info.get("is_locked"):
                 self.warn_btn.setText(i18n.tr("model_open_in_tekla"))
                 self.warn_btn.show()
+            elif info.get("drawings"):
+                self.warn_btn.setText(i18n.tr("drawings_not_transferred", n=info["drawings"]))
+                self.warn_btn.show()
             else:
                 self.warn_btn.hide()
             self.err_lbl.hide()

@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 _SRC = os.path.join(_ROOT, "src")
@@ -19,7 +20,7 @@ from tekla_downgrader import engine as td  # noqa: E402
 
 class TestVersionAndResolution(unittest.TestCase):
     def test_version_constant(self):
-        self.assertEqual(__version__, "1.1.0")
+        self.assertEqual(__version__, "1.1.1")
 
     def test_parse_db_version(self):
         self.assertEqual(td.parse_db_version(b"Xsteel\x85 9.66 abc"), ("9.66", (9, 66)))
@@ -133,6 +134,79 @@ class TestComponentSupportAndHelpers(unittest.TestCase):
             self.assertEqual(len(raw_out), 12 + 128 + 12 + 2 * 77 + 4)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestSafeOverwrite(unittest.TestCase):
+    """An existing model in the target folder survives until the new one is complete."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='td_unit_')
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.src = os.path.join(self.tmp, 'Src')
+        self.dst = os.path.join(self.tmp, 'Old')
+        for d in (self.src, self.dst, os.path.join(self.dst, 'attributes'), os.path.join(self.dst, 'drawings')):
+            os.makedirs(d)
+        self._write(self.src, 'Src.db1', b'corrupt' * 50)
+        self._write(self.dst, 'Old.db1', b'old model')
+        self._write(self.dst, 'Old.db2', b'old numbering')
+        self._write(self.dst, 'notes.txt', b'mine')
+        self._write(os.path.join(self.dst, 'attributes'), 'a.txt', b'old attr')
+        self._write(os.path.join(self.dst, 'drawings'), 'd.dg', b'old drawing')
+
+    @staticmethod
+    def _write(folder, name, data):
+        with open(os.path.join(folder, name), 'wb') as f:
+            f.write(data)
+
+    def _snapshot(self):
+        found = {}
+        for root, _, files in os.walk(self.dst):
+            for name in files:
+                path = os.path.join(root, name)
+                with open(path, 'rb') as f:
+                    found[os.path.relpath(path, self.dst).replace(os.sep, '/')] = f.read()
+        return found
+
+    def _staged(self):
+        stage = td._new_sibling_dir(self.dst)
+        self._write(stage, 'Old.db1', b'new model')
+        os.makedirs(os.path.join(stage, 'attributes'))
+        self._write(os.path.join(stage, 'attributes'), 'a.txt', b'new attr')
+        os.makedirs(os.path.join(stage, 'drawings'))
+        return stage
+
+    def test_failed_conversion_keeps_existing_model(self):
+        before = self._snapshot()
+        with self.assertRaises(ValueError):
+            td.downgrade_model_folder(self.src, self.dst)
+        self.assertEqual(self._snapshot(), before)
+        self.assertEqual(sorted(os.listdir(self.tmp)), ['Old', 'Src'])
+
+    def test_publish_replaces_model_and_keeps_other_files(self):
+        stage = self._staged()
+        td._publish_staged_model(stage, self.dst)
+        self.assertEqual(self._snapshot(), {
+            'Old.db1': b'new model', 'attributes/a.txt': b'new attr',
+            'drawings/d.dg': b'old drawing', 'notes.txt': b'mine',
+        })
+
+    def test_publish_failure_restores_existing_model(self):
+        before = self._snapshot()
+        stage = self._staged()
+        real_rename = os.rename
+
+        def failing_rename(a, b):
+            if os.path.dirname(a) == stage and os.path.basename(a) == 'attributes':
+                raise PermissionError('in use')
+            real_rename(a, b)
+
+        with mock.patch.object(td.os, 'rename', failing_rename), self.assertRaises(PermissionError):
+            td._publish_staged_model(stage, self.dst)
+        self.assertEqual(self._snapshot(), before)
+
+    def test_count_drawings(self):
+        self.assertEqual(td.count_drawings(self.dst), 1)
+        self.assertEqual(td.count_drawings(self.src), 0)
 
 
 if __name__ == '__main__':
