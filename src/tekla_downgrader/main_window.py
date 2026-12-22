@@ -5,12 +5,12 @@ import os
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
-    QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
+    QMainWindow, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from . import theme
+from . import __version__, i18n, theme
 from .widgets import LogDrawer, ModelDropCard, ToggleRow
 from .worker import ConvertWorker, ScanWorker
 
@@ -33,6 +33,8 @@ class MainWindow(QMainWindow):
         self._conv_worker = None
         self._src = ""
         self._adv_open = False
+        self._last_pct = 0
+        i18n.load_saved_language()
 
         root = QWidget()
         root.setObjectName("root")
@@ -47,6 +49,7 @@ class MainWindow(QMainWindow):
 
         self.drawer = LogDrawer(root)
         self._wire()
+        self.retranslate_ui()
         self._set_state("idle")
 
     # ================================================================ UI
@@ -107,12 +110,11 @@ class MainWindow(QMainWindow):
         # Hedef
         tgt = QVBoxLayout()
         tgt.setSpacing(8)
-        lab = QLabel("Kaydedilecek yer")
-        lab.setObjectName("muted")
+        self.dst_lbl = QLabel()
+        self.dst_lbl.setObjectName("muted")
         row = QHBoxLayout()
         row.setSpacing(8)
         self.dst_edit = QLineEdit()
-        self.dst_edit.setPlaceholderText("Hedef klasör")
         self.btn_dst = QPushButton()
         self.btn_dst.setObjectName("secondary")
         self.btn_dst.setFixedSize(40, 40)
@@ -121,17 +123,17 @@ class MainWindow(QMainWindow):
         self.btn_dst.setCursor(Qt.CursorShape.PointingHandCursor)
         row.addWidget(self.dst_edit, 1)
         row.addWidget(self.btn_dst)
-        tgt.addWidget(lab)
+        tgt.addWidget(self.dst_lbl)
         tgt.addLayout(row)
         v.addLayout(tgt)
 
         # Seçenekler
         opts = QVBoxLayout()
         opts.setSpacing(0)
-        self.t_explode = ToggleRow("Desteklenmeyen makroları otomatik patlat", True)
+        self.t_explode = ToggleRow("", True)
         opts.addWidget(self.t_explode)
 
-        self.adv_btn = QPushButton("Gelişmiş ayarlar")
+        self.adv_btn = QPushButton()
         self.adv_btn.setObjectName("linkmuted")
         self.adv_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.adv_btn.setIcon(theme.svg_icon("chevron_down", C["TEXT_MUTED"], 14))
@@ -146,10 +148,10 @@ class MainWindow(QMainWindow):
         al = QVBoxLayout(self.adv_box)
         al.setContentsMargins(0, 8, 0, 0)
         al.setSpacing(0)
-        self.t_views = ToggleRow("Görünümleri aktar", True)
-        self.t_dec = ToggleRow("Ondalık sıfırları düzelt", True)
-        self.t_pl = ToggleRow("Levha profili düzelt", True)
-        self.t_all = ToggleRow("Tüm makroları patlat", False)
+        self.t_views = ToggleRow("", True)
+        self.t_dec = ToggleRow("", True)
+        self.t_pl = ToggleRow("", True)
+        self.t_all = ToggleRow("", False)
         for t in (self.t_views, self.t_dec, self.t_pl, self.t_all):
             al.addWidget(t)
         self.adv_box.setMaximumHeight(0)
@@ -226,7 +228,7 @@ class MainWindow(QMainWindow):
     # ============================================================ bağlantı
     def _wire(self):
         self.btn_log.clicked.connect(self.drawer.toggle)
-        self.btn_gear.clicked.connect(self._toggle_adv)
+        self.btn_gear.clicked.connect(self._open_settings)
         self.adv_btn.clicked.connect(self._toggle_adv)
         self.btn_dst.clicked.connect(self._browse_dst)
         self.card.browse_requested.connect(self._browse_src)
@@ -257,14 +259,93 @@ class MainWindow(QMainWindow):
             return os.path.dirname(self._src)
         return r"C:\TeklaStructuresModels" if os.path.isdir(r"C:\TeklaStructuresModels") else os.path.expanduser("~")
 
+    def retranslate_ui(self):
+        app = QApplication.instance()
+        if app is not None:
+            app.setLayoutDirection(
+                Qt.LayoutDirection.RightToLeft if i18n.is_rtl() else Qt.LayoutDirection.LeftToRight
+            )
+        self.btn_log.setToolTip(i18n.tr("logs"))
+        self.btn_gear.setToolTip(i18n.tr("settings"))
+        self.dst_lbl.setText(i18n.tr("save_location"))
+        self.dst_edit.setPlaceholderText(i18n.tr("target_folder_placeholder"))
+        self.t_explode.setText(i18n.tr("opt_explode_unsupported"))
+        self.adv_btn.setText(i18n.tr("advanced_settings"))
+        self.adv_btn.setLayoutDirection(
+            Qt.LayoutDirection.LeftToRight if i18n.is_rtl() else Qt.LayoutDirection.RightToLeft
+        )
+        self.t_views.setText(i18n.tr("opt_migrate_views"))
+        self.t_dec.setText(i18n.tr("opt_fix_decimals"))
+        self.t_pl.setText(i18n.tr("opt_fix_plate_profile"))
+        self.t_all.setText(i18n.tr("opt_explode_all"))
+        self.btn_go.setText(i18n.tr("btn_convert"))
+        self.btn_done.setText(i18n.tr("btn_done"))
+        self.btn_open.setText(i18n.tr("btn_open_folder"))
+        self.btn_summary.setText(i18n.tr("btn_summary"))
+        self.pct_lbl.setText(i18n.tr("pct_fmt", pct=self._last_pct))
+        self.card.retranslate_ui()
+        self.drawer.retranslate_ui()
+
+    def _open_settings(self):
+        dlg = QDialog(self)
+        dlg.setWindowTitle(i18n.tr("settings"))
+        dlg.setMinimumWidth(360)
+        lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(24, 24, 24, 24)
+        lay.setSpacing(16)
+
+        title = QLabel(i18n.tr("settings"))
+        title.setObjectName("title")
+        lay.addWidget(title)
+
+        lang_box = QVBoxLayout()
+        lang_box.setSpacing(8)
+        lang_lbl = QLabel(i18n.tr("language"))
+        lang_lbl.setObjectName("muted")
+        combo = QComboBox()
+        cur = i18n.get_language()
+        cur_idx = 0
+        for idx, (code, native_name, eng_name) in enumerate(i18n.LANGUAGES):
+            label = native_name if native_name == eng_name else f"{native_name} ({eng_name})"
+            combo.addItem(label, code)
+            if code == cur:
+                cur_idx = idx
+        combo.setCurrentIndex(cur_idx)
+        lang_box.addWidget(lang_lbl)
+        lang_box.addWidget(combo)
+        lay.addLayout(lang_box)
+
+        ver_lbl = QLabel(f"Tekla Downgrader v{__version__}")
+        ver_lbl.setObjectName("mono")
+        lay.addWidget(ver_lbl)
+
+        ok = QPushButton(i18n.tr("close"))
+        ok.setObjectName("secondary")
+        ok.setCursor(Qt.CursorShape.PointingHandCursor)
+        ok.clicked.connect(dlg.accept)
+        lay.addWidget(ok, 0, Qt.AlignmentFlag.AlignRight)
+
+        def _on_lang_changed(index):
+            code = combo.itemData(index)
+            if code:
+                i18n.save_language(code)
+                self.retranslate_ui()
+                dlg.setWindowTitle(i18n.tr("settings"))
+                title.setText(i18n.tr("settings"))
+                lang_lbl.setText(i18n.tr("language"))
+                ok.setText(i18n.tr("close"))
+
+        combo.currentIndexChanged.connect(_on_lang_changed)
+        dlg.exec()
+
     def _browse_src(self):
-        f = QFileDialog.getExistingDirectory(self, "Model klasörü", self._default_dir())
+        f = QFileDialog.getExistingDirectory(self, i18n.tr("browse_model_title"), self._default_dir())
         if f:
             self._set_source(f)
 
     def _browse_dst(self):
         start = os.path.dirname(self.dst_edit.text().strip()) or self._default_dir()
-        f = QFileDialog.getExistingDirectory(self, "Kaydedilecek yer", start)
+        f = QFileDialog.getExistingDirectory(self, i18n.tr("save_location"), start)
         if f:
             self.dst_edit.setText(os.path.normpath(f))
 
@@ -278,7 +359,7 @@ class MainWindow(QMainWindow):
         self.dst_edit.setText(folder + "_v19")
         self.card.show_scanning(folder)
         self._set_state("idle")
-        self.drawer.append("normal", f"Model seçildi: {folder}")
+        self.drawer.append("normal", i18n.tr("log_model_selected", path=folder))
         w = ScanWorker(folder, self)
         w.finished_scan.connect(self._on_scan)
         self._scan_worker = w
@@ -290,13 +371,21 @@ class MainWindow(QMainWindow):
         self._info = info
         self.card.show_info(info)
         if info.get("supported"):
-            self.drawer.append("success", f"Analiz: {info['parts']} parça, {info['bolts']} cıvata, {info['macros_total']} makro")
+            self.drawer.append(
+                "success",
+                i18n.tr(
+                    "log_scan_result",
+                    parts=info["parts"],
+                    bolts=info["bolts"],
+                    macros=info["macros_total"],
+                ),
+            )
             if info.get("macros_unsupported"):
-                self.drawer.append("warn", f"{info['macros_unsupported']} desteklenmeyen makro bulundu")
+                self.drawer.append("warn", i18n.tr("log_unsupported_found", n=info["macros_unsupported"]))
             if info.get("is_locked"):
-                self.drawer.append("warn", "Model Tekla'da açık görünüyor (.locked)")
+                self.drawer.append("warn", i18n.tr("log_locked_warn"))
         else:
-            self.drawer.append("error", info.get("reason", "Desteklenmeyen model"))
+            self.drawer.append("error", info.get("reason", i18n.tr("unsupported_model")))
         self._set_state("idle")
 
     # ============================================================ seçenekler
@@ -335,23 +424,24 @@ class MainWindow(QMainWindow):
         if not src or not os.path.isdir(src):
             return
         if not dst:
-            QMessageBox.warning(self, "Tekla Downgrader", "Kaydedilecek yeri seçin.")
+            QMessageBox.warning(self, "Tekla Downgrader", i18n.tr("msg_select_target"))
             return
         if os.path.abspath(src).lower() == os.path.abspath(dst).lower():
-            QMessageBox.warning(self, "Tekla Downgrader", "Kaynak ve hedef aynı olamaz.")
+            QMessageBox.warning(self, "Tekla Downgrader", i18n.tr("msg_same_folder"))
             return
         if os.path.isdir(dst) and os.listdir(dst):
             r = QMessageBox.question(
-                self, "Tekla Downgrader", "Hedef klasör dolu. Üzerine yazılsın mı?",
+                self, "Tekla Downgrader", i18n.tr("msg_overwrite_target"),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
             if r != QMessageBox.StandardButton.Yes:
                 return
+        self._last_pct = 0
         self.progress.setValue(0)
-        self.pct_lbl.setText("%0")
+        self.pct_lbl.setText(i18n.tr("pct_fmt", pct=0))
         self._set_state("running")
-        self.drawer.append("normal", "Dönüşüm başladı")
+        self.drawer.append("normal", i18n.tr("log_conv_started"))
         w = ConvertWorker(src, dst, self._options(), self)
         w.progress_changed.connect(self._on_progress)
         w.log_emitted.connect(self.drawer.append)
@@ -361,19 +451,22 @@ class MainWindow(QMainWindow):
         w.start()
 
     def _on_progress(self, pct, msg):
+        self._last_pct = pct
         self.progress.setValue(pct)
-        self.pct_lbl.setText(f"%{pct}")
+        self.pct_lbl.setText(i18n.tr("pct_fmt", pct=pct))
 
     def _on_success(self, stats):
         self._stats = stats
+        self._last_pct = 100
         self.progress.setValue(100)
-        self.drawer.append("success", "Dönüşüm tamamlandı")
+        self.pct_lbl.setText(i18n.tr("pct_fmt", pct=100))
+        self.drawer.append("success", i18n.tr("log_conv_done"))
         self._set_state("done")
 
     def _on_failed(self, err, tb):
         self.drawer.append("error", err)
         self._set_state("idle")
-        QMessageBox.critical(self, "Tekla Downgrader", f"Dönüşüm başarısız:\n\n{err}")
+        QMessageBox.critical(self, "Tekla Downgrader", i18n.tr("msg_conv_failed", err=err))
 
     def _open_dst(self):
         d = self.dst_edit.text().strip()
@@ -397,7 +490,7 @@ class MainWindow(QMainWindow):
             l.setWordWrap(True)
             lay.addWidget(l)
         lay.addSpacing(8)
-        ok = QPushButton("Kapat")
+        ok = QPushButton(i18n.tr("close"))
         ok.setObjectName("secondary")
         ok.clicked.connect(dlg.accept)
         lay.addWidget(ok, 0, Qt.AlignmentFlag.AlignRight)
@@ -409,16 +502,18 @@ class MainWindow(QMainWindow):
         for cnum, cname, cnt in info.get("unsupported_list", [])[:12]:
             lines.append(f"{'Plugin' if cnum == -1 else cnum}  {cname}  x{cnt}")
         if info.get("is_locked"):
-            lines.append("Model Tekla'da açık (.locked)")
-        self._detail_dialog("Uyarılar", lines or ["Ayrıntı yok"])
+            lines.append(i18n.tr("log_locked_warn"))
+        self._detail_dialog(i18n.tr("dlg_warnings"), lines or [i18n.tr("dlg_no_details")])
 
     def _show_summary(self):
         s = self._stats or {}
-        lines = [f"Patlatılan makro: {s.get('macros_exploded', 0)}",
-                 f"Korunan alt obje: {s.get('exploded_children_preserved', 0)}"]
+        lines = [
+            i18n.tr("summary_exploded", n=s.get("macros_exploded", 0)),
+            i18n.tr("summary_preserved", n=s.get("exploded_children_preserved", 0)),
+        ]
         for cnum, cname, cnt in s.get("exploded_details", [])[:12]:
             lines.append(f"{'Plugin' if cnum == -1 else cnum}  {cname}  x{cnt}")
-        self._detail_dialog("Özet", lines)
+        self._detail_dialog(i18n.tr("btn_summary"), lines)
 
     # ============================================================ pencere
     def resizeEvent(self, e):
@@ -437,7 +532,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, e):
         if self._state == "running":
-            QMessageBox.information(self, "Tekla Downgrader", "Dönüşüm sürüyor, bitmesini bekleyin.")
+            QMessageBox.information(self, "Tekla Downgrader", i18n.tr("msg_wait_finish"))
             e.ignore()
             return
         super().closeEvent(e)

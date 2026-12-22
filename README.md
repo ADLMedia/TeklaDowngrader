@@ -40,6 +40,15 @@
   - Fixes plate profile prefixes (`BL` → `PL`).
   - Normalizes comma decimal separators in grid coordinates and restores missing grid planes for Tekla 19.0.
 - **Minimalist PySide6 (Qt 6) Desktop UI:** Drag-and-drop model selection, instant pre-conversion analysis, non-blocking background worker threads, and a slide-out log drawer.
+- **20-Language Interface (Multi-Language + RTL):** Automatically detects your Windows locale on first launch and supports instant live language switching from **Settings** (including RTL layout for Arabic).
+
+---
+
+## Supported UI Languages (20)
+
+Tekla Downgrader's desktop interface is available in **20 languages** out of the box (selectable live via the gear icon in the top bar):
+
+`English` · `Türkçe` · `Deutsch` · `Français` · `Español` · `Português` · `Italiano` · `Nederlands` · `Polski` · `Русский` · `Українська` · `Suomi` · `Svenska` · `Čeština` · `Română` · `العربية (RTL)` · `中文 (简体)` · `日本語` · `한국어` · `हिन्दी`
 
 ---
 
@@ -127,6 +136,7 @@ TeklaDowngrader/
 │   └── tekla_downgrader/
 │       ├── __init__.py                 # Package version (v1.0.0) and launcher
 │       ├── engine.py                   # Dynamic binary database downgrade engine
+│       ├── i18n.py                     # 20-language UI localization & OS locale detection
 │       ├── v19_components.py           # Tekla 19.0 system component & plugin registry
 │       ├── main_window.py              # PySide6 main window
 │       ├── theme.py                    # Color tokens, QSS stylesheet, and inline SVG icons
@@ -136,7 +146,8 @@ TeklaDowngrader/
 │           ├── toggle.py               # Animated pill toggle widget
 │           └── log_drawer.py           # Slide-out log drawer
 ├── tests/
-│   └── test_engine.py                  # Engine, version detection & forward-compat tests
+│   ├── test_engine.py                  # Engine, version detection & forward-compat tests
+│   └── test_i18n.py                    # 20-language key/placeholder parity & locale tests
 └── .github/
     ├── CONTRIBUTING.md                 # Contribution guidelines
     ├── SECURITY.md                     # Security policy & vulnerability reporting

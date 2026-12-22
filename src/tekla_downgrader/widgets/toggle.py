@@ -79,6 +79,9 @@ class ToggleRow(QWidget):
     def setChecked(self, v):
         self.toggle.setChecked(v)
 
+    def setText(self, text):
+        self.label.setText(text)
+
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:
             self.toggle.toggle()

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QStackedLayout, QVBoxLayout, QWidget,
 )
 
-from .. import theme
+from .. import i18n, theme
 
 
 def _repolish(w):
@@ -35,10 +35,12 @@ class ModelDropCard(QFrame):
         sh.setColor(QColor(17, 24, 39, 14))
         self.setGraphicsEffect(sh)
 
+        self._last_info = None
         self.stack = QStackedLayout(self)
         self.stack.setContentsMargins(0, 0, 0, 0)
         self.stack.addWidget(self._build_empty())
         self.stack.addWidget(self._build_loaded())
+        self.retranslate_ui()
 
     # ---------------------------------------------------------- sayfalar
     def _build_empty(self):
@@ -54,15 +56,15 @@ class ModelDropCard(QFrame):
         icon = QLabel()
         icon.setPixmap(theme.svg_pixmap("upload", theme.COLORS["TEXT_MUTED"], 28))
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        text = QLabel("Model klasörünü buraya bırak")
-        text.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        btn = QPushButton("veya seç")
-        btn.setObjectName("link")
-        btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.clicked.connect(self.browse_requested)
+        self.empty_text = QLabel()
+        self.empty_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.empty_btn = QPushButton()
+        self.empty_btn.setObjectName("link")
+        self.empty_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.empty_btn.clicked.connect(self.browse_requested)
         lay.addWidget(icon)
-        lay.addWidget(text)
-        lay.addWidget(btn, 0, Qt.AlignmentFlag.AlignHCenter)
+        lay.addWidget(self.empty_text)
+        lay.addWidget(self.empty_btn, 0, Qt.AlignmentFlag.AlignHCenter)
         lay.addStretch(1)
         outer.addWidget(self.zone)
         return page
@@ -80,30 +82,32 @@ class ModelDropCard(QFrame):
         self.name_lbl.setMinimumWidth(0)
         self.ver_badge = QLabel("")
         self.ver_badge.setObjectName("badge_info")
-        change = QPushButton("Değiştir")
-        change.setObjectName("link")
-        change.setCursor(Qt.CursorShape.PointingHandCursor)
-        change.clicked.connect(self.browse_requested)
+        self.change_btn = QPushButton()
+        self.change_btn.setObjectName("link")
+        self.change_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.change_btn.clicked.connect(self.browse_requested)
         top.addWidget(self.name_lbl, 0)
         top.addWidget(self.ver_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addStretch(1)
-        top.addWidget(change)
+        top.addWidget(self.change_btn)
         lay.addLayout(top)
 
         nums = QHBoxLayout()
         nums.setSpacing(32)
         self.num_labels = {}
-        for key, title in (("parts", "Parça"), ("bolts", "Cıvata"), ("macros", "Makro")):
+        self.title_labels = {}
+        for key in ("parts", "bolts", "macros"):
             col = QVBoxLayout()
             col.setSpacing(0)
             n = QLabel("–")
             n.setObjectName("number")
-            t = QLabel(title)
+            t = QLabel()
             t.setObjectName("muted")
             col.addWidget(n)
             col.addWidget(t)
             nums.addLayout(col)
             self.num_labels[key] = n
+            self.title_labels[key] = t
         nums.addStretch(1)
         lay.addLayout(nums)
 
@@ -114,7 +118,7 @@ class ModelDropCard(QFrame):
         self.warn_btn.clicked.connect(self.warning_clicked)
         self.err_lbl = QLabel("")
         self.err_lbl.setObjectName("badge_err")
-        self.status_lbl = QLabel("Analiz ediliyor...")
+        self.status_lbl = QLabel()
         self.status_lbl.setObjectName("muted")
         badge_row.addWidget(self.warn_btn)
         badge_row.addWidget(self.err_lbl)
@@ -128,20 +132,23 @@ class ModelDropCard(QFrame):
 
     # ---------------------------------------------------------- durumlar
     def show_empty(self):
+        self._last_info = None
         self.stack.setCurrentIndex(0)
 
     def show_scanning(self, folder):
+        self._last_info = None
         self.name_lbl.setText(os.path.basename(os.path.normpath(folder)))
         self.ver_badge.hide()
         for k in self.num_labels.values():
             k.setText("–")
         self.warn_btn.hide()
         self.err_lbl.hide()
-        self.status_lbl.setText("Analiz ediliyor...")
+        self.status_lbl.setText(i18n.tr("analyzing"))
         self.status_lbl.show()
         self.stack.setCurrentIndex(1)
 
     def show_info(self, info):
+        self._last_info = info
         self.status_lbl.hide()
         self.name_lbl.setText(info.get("model_name", self.name_lbl.text()))
         if info.get("supported"):
@@ -152,10 +159,10 @@ class ModelDropCard(QFrame):
             self.num_labels["macros"].setText(f"{info['macros_total']:,}".replace(",", "."))
             unsup = info.get("macros_unsupported", 0)
             if unsup > 0:
-                self.warn_btn.setText(f"{unsup} makro patlatılacak")
+                self.warn_btn.setText(i18n.tr("macros_to_explode", n=unsup))
                 self.warn_btn.show()
             elif info.get("is_locked"):
-                self.warn_btn.setText("Model Tekla'da açık")
+                self.warn_btn.setText(i18n.tr("model_open_in_tekla"))
                 self.warn_btn.show()
             else:
                 self.warn_btn.hide()
@@ -165,12 +172,23 @@ class ModelDropCard(QFrame):
             for k in self.num_labels.values():
                 k.setText("–")
             self.warn_btn.hide()
-            reason = info.get("reason", "Desteklenmiyor")
-            short = "Zaten v19.0" if "zaten" in reason.lower() else "Desteklenmeyen model"
+            reason = info.get("reason", i18n.tr("unsupported_model"))
+            rl = reason.lower()
+            short = i18n.tr("already_v19") if ("zaten" in rl or "already" in rl) else i18n.tr("unsupported_model")
             self.err_lbl.setText(short)
             self.err_lbl.setToolTip(reason)
             self.err_lbl.show()
         self.stack.setCurrentIndex(1)
+
+    def retranslate_ui(self):
+        self.empty_text.setText(i18n.tr("drop_prompt"))
+        self.empty_btn.setText(i18n.tr("or_browse"))
+        self.change_btn.setText(i18n.tr("change"))
+        for key in ("parts", "bolts", "macros"):
+            self.title_labels[key].setText(i18n.tr(key))
+        self.status_lbl.setText(i18n.tr("analyzing"))
+        if self._last_info is not None:
+            self.show_info(self._last_info)
 
     # ---------------------------------------------------------- sürükle-bırak
     def _set_drag(self, on):

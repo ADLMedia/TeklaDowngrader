@@ -82,6 +82,14 @@ QLineEdit {{ background: {c['CARD']}; border: 1px solid {c['BORDER']}; border-ra
              min-height: 40px; max-height: 40px; font-family: {FONT_MONO}; font-size: {FS_BODY}px; selection-background-color: {c['ACCENT']}; }}
 QLineEdit:focus {{ border: 1px solid {c['ACCENT']}; }}
 
+QComboBox {{ background: {c['CARD']}; border: 1px solid {c['BORDER']}; border-radius: 12px; padding: 0 14px;
+             min-height: 40px; max-height: 40px; font-size: {FS_BODY}px; }}
+QComboBox:focus, QComboBox:on {{ border: 1px solid {c['ACCENT']}; }}
+QComboBox::drop-down {{ border: none; width: 28px; }}
+QComboBox QAbstractItemView {{ background: {c['CARD']}; border: 1px solid {c['BORDER']}; border-radius: 8px;
+                               selection-background-color: {c['DROP_TINT']}; selection-color: {c['ACCENT']};
+                               padding: 4px; outline: 0; }}
+
 QLabel#badge_info {{ background: {c['DROP_TINT']}; color: {c['ACCENT']}; border-radius: 10px; padding: 2px 8px; font-size: {FS_SMALL}px; }}
 QPushButton#badge_warn {{ background: {c['WARNING_BG']}; color: {c['WARNING']}; border-radius: 12px; padding: 4px 12px; font-size: {FS_SMALL}px; }}
 QPushButton#badge_warn:hover {{ background: #FEF3C7; }}

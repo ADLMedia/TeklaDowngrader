@@ -40,6 +40,15 @@
   - Levha profil adlarındaki `BL` → `PL` dönüşümünü otomatik onarır.
   - Aks koordinatlarındaki virgüllü ondalıkları ve eksik aks düzlemlerini Tekla 19.0 formatına uyarlar.
 - **Minimalist PySide6 (Qt 6) Arayüz:** Sürükle-bırak model seçimi, anlık model analizi, arka planda donmadan çalışan dönüşüm motoru ve sağdan açılan ayrıntılı günlük çekmecesi.
+- **20 Dilde Çoklu Dil Desteği (Multi-Language + RTL):** İlk açılışta Windows sistem dilini otomatik algılar; **Ayarlar** üzerinden yeniden başlatma gerekmeden anlık dil değişimi (Arapça için sağdan sola RTL düzeni dahil) sunar.
+
+---
+
+## Desteklenen Arayüz Dilleri (20)
+
+Tekla Downgrader masaüstü arayüzü **20 dili** yerleşik olarak destekler (üst çubuktaki Ayarlar simgesinden anlık olarak değiştirilebilir):
+
+`English` · `Türkçe` · `Deutsch` · `Français` · `Español` · `Português` · `Italiano` · `Nederlands` · `Polski` · `Русский` · `Українська` · `Suomi` · `Svenska` · `Čeština` · `Română` · `العربية (RTL)` · `中文 (简体)` · `日本語` · `한국어` · `हिन्दी`
 
 ---
 
@@ -127,6 +136,7 @@ TeklaDowngrader/
 │   └── tekla_downgrader/
 │       ├── __init__.py                 # Paket sürümü (v1.0.0) ve başlatıcı
 │       ├── engine.py                   # Dinamik ikili veritabanı dönüştürme motoru
+│       ├── i18n.py                     # 20 dilli arayüz yerelleştirme ve sistem dili algılama
 │       ├── v19_components.py           # Tekla 19.0 sistem bileşen ve plugin kayıt listesi
 │       ├── main_window.py              # PySide6 ana pencere
 │       ├── theme.py                    # Renk paleti, QSS stili ve SVG ikonlar
@@ -136,7 +146,8 @@ TeklaDowngrader/
 │           ├── toggle.py               # Animasyonlu pill toggle bileşeni
 │           └── log_drawer.py           # Sağdan açılan günlük çekmecesi
 ├── tests/
-│   └── test_engine.py                  # Motor, sürüm algılama ve ileri uyumluluk testleri
+│   ├── test_engine.py                  # Motor, sürüm algılama ve ileri uyumluluk testleri
+│   └── test_i18n.py                    # 20 dil anahtar/yer tutucu ve yerel ayar testleri
 └── .github/
     ├── CONTRIBUTING.md                 # Katkıda bulunma rehberi
     ├── SECURITY.md                     # Güvenlik politikası ve bildirim süreci
