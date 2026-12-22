@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tekla Downgrader Interface" width="700" />
+  <img src="docs/screenshot-en.png" alt="Tekla Downgrader Interface" width="700" />
 </p>
 
 ---
@@ -131,7 +131,8 @@ TeklaDowngrader/
 │   ├── ARCHITECTURE.md                 # Binary DB parsing & Safe Explode architecture
 │   ├── CHANGELOG.md                    # Release history
 │   ├── THIRD_PARTY_LICENSES.md         # Third-party license notices (PySide6 LGPLv3, etc.)
-│   └── screenshot.png                  # UI screenshot
+│   ├── screenshot-en.png               # English UI screenshot
+│   └── screenshot.png                  # Turkish UI screenshot
 ├── src/
 │   └── tekla_downgrader/
 │       ├── __init__.py                 # Package version (v1.1.0) and launcher
