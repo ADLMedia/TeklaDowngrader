@@ -2,6 +2,12 @@
 
 Tüm önemli değişiklikler bu dosyada belgelenir.
 
+## [v1.1.1] — 2026-12-22
+
+### Düzeltmeler
+- **Hedefteki model korunur:** Dönüşüm artık geçici bir klasörde yapılır ve yalnızca tamamen başarılı olursa hedefe taşınır. Dönüşüm veya taşıma yarıda kalırsa hedefteki eski model geri konur; daha önce eski `.db1` / `.db2` dosyaları dönüşüm başlamadan siliniyordu.
+- **Çizim uyarısı:** Aktarılmayan çizimlerin sayısı dönüşümden önce gösterilir ve README'de belirtilir.
+
 ## [v1.1.0] — 2026-12-22
 
 ### Eklenenler

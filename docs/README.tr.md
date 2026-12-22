@@ -63,6 +63,9 @@ Tekla Downgrader masaüstü arayüzü **20 dili** yerleşik olarak destekler (ü
 | **Tekla Structures 2027+** | `> 9.66` | **İleriye Dönük Uyumlu*** | \*Tekla, temel ikili tablo yapısını (gzip/tablo çerçevesi ve kalıcı `table_type_id` alanlarını) kökten değiştirmediği sürece ek sürüm kodu gerekmeden çalışır. |
 
 > [!NOTE]
+> **Çizimler aktarılmaz.** Çizim dosyaları (`drawings\*.dg`) Tekla 19.0'da açılamaz; dönüştürülen modelde yeniden oluşturulmaları gerekir.
+
+> [!NOTE]
 > **İleriye dönük uyumluluk sınırı:** Gelecek bir Tekla sürümü mevcut bir tablonun sonuna yeni alanlar eklerse veya yeni tablolar ekleyip indeksleri kaydırırsa motor bunu otomatik tolere eder. Ancak Tekla veritabanı konteynerini tamamen değiştirirse (ör. SQLite/şifreli yeni motor) yeni bir güncelleme gerekir.
 
 ---
@@ -135,7 +138,7 @@ TeklaDowngrader/
 │   └── screenshot.png                  # Türkçe arayüz ekran görüntüsü
 ├── src/
 │   └── tekla_downgrader/
-│       ├── __init__.py                 # Paket sürümü (v1.1.0) ve başlatıcı
+│       ├── __init__.py                 # Paket sürümü (v1.1.1) ve başlatıcı
 │       ├── engine.py                   # Dinamik ikili veritabanı dönüştürme motoru
 │       ├── i18n.py                     # 20 dilli arayüz yerelleştirme ve sistem dili algılama
 │       ├── v19_components.py           # Tekla 19.0 sistem bileşen ve plugin kayıt listesi

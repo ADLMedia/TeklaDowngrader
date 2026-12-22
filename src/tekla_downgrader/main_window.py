@@ -384,6 +384,8 @@ class MainWindow(QMainWindow):
                 self.drawer.append("warn", i18n.tr("log_unsupported_found", n=info["macros_unsupported"]))
             if info.get("is_locked"):
                 self.drawer.append("warn", i18n.tr("log_locked_warn"))
+            if info.get("drawings"):
+                self.drawer.append("warn", i18n.tr("drawings_not_transferred", n=info["drawings"]))
         else:
             self.drawer.append("error", info.get("reason", i18n.tr("unsupported_model")))
         self._set_state("idle")
@@ -503,6 +505,8 @@ class MainWindow(QMainWindow):
             lines.append(f"{'Plugin' if cnum == -1 else cnum}  {cname}  x{cnt}")
         if info.get("is_locked"):
             lines.append(i18n.tr("log_locked_warn"))
+        if info.get("drawings"):
+            lines.append(i18n.tr("drawings_not_transferred", n=info["drawings"]))
         self._detail_dialog(i18n.tr("dlg_warnings"), lines or [i18n.tr("dlg_no_details")])
 
     def _show_summary(self):
