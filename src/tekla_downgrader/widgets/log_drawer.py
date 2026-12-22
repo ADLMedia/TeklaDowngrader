@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QApplication, QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout,
 )
 
-from .. import theme
+from .. import i18n, theme
 
 DRAWER_W = 360
 
@@ -26,9 +26,9 @@ class LogDrawer(QFrame):
         head = QHBoxLayout()
         head.setContentsMargins(24, 0, 16, 0)
         head.setSpacing(8)
-        title = QLabel("Günlük")
-        title.setObjectName("appname")
-        head.addWidget(title, 1)
+        self.title_lbl = QLabel()
+        self.title_lbl.setObjectName("appname")
+        head.addWidget(self.title_lbl, 1)
         self.copy_btn = self._icon_btn("copy")
         self.close_btn = self._icon_btn("close")
         self.copy_btn.clicked.connect(self._copy)
@@ -50,7 +50,13 @@ class LogDrawer(QFrame):
         self._anim.setDuration(200)
         self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._anim.finished.connect(self._after_anim)
+        self.retranslate_ui()
         self.hide()
+
+    def retranslate_ui(self):
+        self.title_lbl.setText(i18n.tr("logs"))
+        self.copy_btn.setToolTip(i18n.tr("copy"))
+        self.close_btn.setToolTip(i18n.tr("close"))
 
     @staticmethod
     def _icon_btn(name):

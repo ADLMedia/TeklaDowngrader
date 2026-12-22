@@ -6,6 +6,7 @@ import traceback
 from PySide6.QtCore import QThread, Signal
 
 from . import engine as td
+from . import i18n
 
 
 class ScanWorker(QThread):
@@ -19,7 +20,7 @@ class ScanWorker(QThread):
         try:
             info = td.inspect_model_folder(self.folder)
         except Exception as exc:
-            info = {"supported": False, "reason": f"Analiz hatası: {exc}"}
+            info = {"supported": False, "reason": i18n.tr("scan_error", err=exc)}
         self.finished_scan.emit(self.folder, info)
 
 
