@@ -19,7 +19,7 @@ from tekla_downgrader import engine as td  # noqa: E402
 
 class TestVersionAndResolution(unittest.TestCase):
     def test_version_constant(self):
-        self.assertEqual(__version__, "1.0.0")
+        self.assertEqual(__version__, "1.1.0")
 
     def test_parse_db_version(self):
         self.assertEqual(td.parse_db_version(b"Xsteel\x85 9.66 abc"), ("9.66", (9, 66)))

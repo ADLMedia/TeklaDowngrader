@@ -134,7 +134,7 @@ TeklaDowngrader/
 │   └── screenshot.png                  # UI screenshot
 ├── src/
 │   └── tekla_downgrader/
-│       ├── __init__.py                 # Package version (v1.0.0) and launcher
+│       ├── __init__.py                 # Package version (v1.1.0) and launcher
 │       ├── engine.py                   # Dynamic binary database downgrade engine
 │       ├── i18n.py                     # 20-language UI localization & OS locale detection
 │       ├── v19_components.py           # Tekla 19.0 system component & plugin registry

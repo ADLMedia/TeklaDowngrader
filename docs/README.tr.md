@@ -134,7 +134,7 @@ TeklaDowngrader/
 │   └── screenshot.png                  # Arayüz ekran görüntüsü
 ├── src/
 │   └── tekla_downgrader/
-│       ├── __init__.py                 # Paket sürümü (v1.0.0) ve başlatıcı
+│       ├── __init__.py                 # Paket sürümü (v1.1.0) ve başlatıcı
 │       ├── engine.py                   # Dinamik ikili veritabanı dönüştürme motoru
 │       ├── i18n.py                     # 20 dilli arayüz yerelleştirme ve sistem dili algılama
 │       ├── v19_components.py           # Tekla 19.0 sistem bileşen ve plugin kayıt listesi

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tekla-downgrader"
-version = "1.0.0"
+version = "1.1.0"
 description = "Open-source Windows desktop application that downgrades newer Tekla Structures models (2016-2026+) to Tekla Structures 19.0 format."
 readme = "README.md"
 license = "MIT"

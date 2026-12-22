@@ -2,6 +2,14 @@
 
 Tüm önemli değişiklikler bu dosyada belgelenir.
 
+## [v1.1.0] — 2026-12-22
+
+### Eklenenler
+- **20 Dilde Çoklu Dil Desteği (`i18n.py`):** `English`, `Türkçe`, `Deutsch`, `Français`, `Español`, `Português`, `Italiano`, `Nederlands`, `Polski`, `Русский`, `Українська`, `Suomi`, `Svenska`, `Čeština`, `Română`, `العربية (RTL)`, `中文 (简体)`, `日本語`, `한국어`, `हिन्दी`.
+- **Otomatik Sistem Dili & Canlı Dil Değiştirme:** İlk açılışta Windows/Qt sistem dili otomatik algılanır; **Ayarlar** penceresinden yeniden başlatma gerekmeden anlık dil değişimi (Arapça için RTL düzeni dahil) ve `QSettings` kalıcı kayıt eklendi.
+- **Kapsamlı Yerelleştirme Testleri (`tests/test_i18n.py`):** Tüm 20 dilde eksiksiz anahtar ve `{...}` yer tutucu eşliği doğrulaması eklendi.
+- **Açık Kaynak & Dokümantasyon Standartları:** `docs/ARCHITECTURE.md`, `docs/THIRD_PARTY_LICENSES.md`, `.github/CONTRIBUTING.md`, `.github/SECURITY.md`, GitHub Issue/PR şablonları, `pyproject.toml`, ayrı push/PR `ci.yml` iş akışı ve İngilizce/Türkçe çift dilli README (`README.md` + `docs/README.tr.md`).
+
 ## [v1.0.0] — 2026-12-20
 
 ### Eklenenler
