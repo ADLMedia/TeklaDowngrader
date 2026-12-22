@@ -174,3 +174,4 @@ Bu proje [MIT Lisansı](../LICENSE) ile lisanslanmıştır. Üçüncü taraf bil
 
 - **[FerroCore](https://github.com/ADLMedia/FerroCore):** Tekla Structures (19.0–2026.0) için çelik metraj, stok düşümü ve 2D CAD Kesim Föyü PDF uygulaması.
 - **[Lyta](https://github.com/ADLMedia/Lyta):** Tekla NC dosyalarını ProNest ve DXF tabanlı nesting yazılımlarına uygun biçime dönüştüren araç.
+- **[TeklaSteelStair](https://github.com/ADLMedia/TeklaSteelStair)** — Tekla Structures (19.0-2026+) için parametrik çelik merdiven ve korkuluk eklenti paketi (SteelStair & SteelStairPro).

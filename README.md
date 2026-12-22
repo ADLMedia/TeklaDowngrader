@@ -174,3 +174,4 @@ This project is licensed under the [MIT License](LICENSE). For third-party compo
 
 - **[FerroCore](https://github.com/ADLMedia/FerroCore):** Steel take-off, inventory deduction, and 2D CAD cutting list PDF application for Tekla Structures (19.0–2026.0).
 - **[Lyta](https://github.com/ADLMedia/Lyta):** Utility that converts Tekla NC files for ProNest and DXF-based nesting software.
+- **[TeklaSteelStair](https://github.com/ADLMedia/TeklaSteelStair)** — Parametric steel stair & railing plugin suite (SteelStair & SteelStairPro) for Tekla Structures (19.0-2026+).
