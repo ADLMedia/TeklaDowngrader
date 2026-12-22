@@ -131,7 +131,8 @@ TeklaDowngrader/
 │   ├── ARCHITECTURE.md                 # İkili veritabanı çözümleme ve Safe Explode mimarisi
 │   ├── CHANGELOG.md                    # Sürüm geçmişi
 │   ├── THIRD_PARTY_LICENSES.md         # Üçüncü taraf lisans bildirimleri (PySide6 LGPLv3 vb.)
-│   └── screenshot.png                  # Arayüz ekran görüntüsü
+│   ├── screenshot-en.png               # İngilizce arayüz ekran görüntüsü
+│   └── screenshot.png                  # Türkçe arayüz ekran görüntüsü
 ├── src/
 │   └── tekla_downgrader/
 │       ├── __init__.py                 # Paket sürümü (v1.1.0) ve başlatıcı
