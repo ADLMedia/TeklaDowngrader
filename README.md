@@ -63,6 +63,9 @@ Tekla Downgrader's desktop interface is available in **20 languages** out of the
 | **Tekla Structures 2027+** | `> 9.66` | **Forward Compatible*** | \*Works without version-specific patches as long as Tekla preserves its gzip/table framing and permanent `table_type_id` trailers. |
 
 > [!NOTE]
+> **Drawings are not transferred.** Drawing files (`drawings\*.dg`) cannot be opened in Tekla 19.0. Create them again in the converted model.
+
+> [!NOTE]
 > **Forward-compatibility boundary:** If a future Tekla release appends new columns to existing rows or inserts new tables (shifting table indices), the engine tolerates it automatically. Only a fundamental database container change (e.g., migrating to an encrypted or SQLite backend) would require an engine update.
 
 ---
@@ -135,7 +138,7 @@ TeklaDowngrader/
 │   └── screenshot.png                  # Turkish UI screenshot
 ├── src/
 │   └── tekla_downgrader/
-│       ├── __init__.py                 # Package version (v1.1.0) and launcher
+│       ├── __init__.py                 # Package version (v1.1.1) and launcher
 │       ├── engine.py                   # Dynamic binary database downgrade engine
 │       ├── i18n.py                     # 20-language UI localization & OS locale detection
 │       ├── v19_components.py           # Tekla 19.0 system component & plugin registry

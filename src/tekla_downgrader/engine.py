@@ -619,6 +619,7 @@ def inspect_model_folder(src_dir):
         'unsupported_list': unsup_list,
         'custom_components': len(xs_names),
         'is_locked': is_locked,
+        'drawings': count_drawings(src_dir),
     }
 
 
@@ -1826,6 +1827,59 @@ C:\\ProgramData\\Tekla Structures\\19.0\\\\environments\\default\\system\\;C:\\P
         f.write(xml_content.encode("utf-8"))
 
 
+def count_drawings(src_dir):
+    """Number of drawing files; Tekla 19.0 cannot read them, so they are not transferred."""
+    try:
+        return sum(1 for n in os.listdir(os.path.join(src_dir, 'drawings')) if n.lower().endswith('.dg'))
+    except OSError:
+        return 0
+
+
+def _new_sibling_dir(dst_dir):
+    # os.mkdir keeps the parent's permissions; tempfile.mkdtemp would restrict the folder to one user
+    path = os.path.join(os.path.dirname(dst_dir), f".td_{uuid.uuid4().hex[:8]}")
+    os.makedirs(path)
+    return path
+
+
+def _is_stale_target_file(name):
+    low = name.lower()
+    return low.endswith(('.db1', '.db2')) or low in ('db.idrm', 'xslib.idrm', 'assert.log', '.locked')
+
+
+def _publish_staged_model(stage_dir, dst_dir):
+    """Move the finished model into dst_dir; put the previous content back if any step fails."""
+    os.makedirs(dst_dir, exist_ok=True)
+    old_items = os.listdir(dst_dir)
+    new_items = os.listdir(stage_dir)
+    if any(n.lower() == 'drawings' for n in old_items):
+        # The staged drawings folder is only an empty placeholder
+        new_items = [n for n in new_items if n.lower() != 'drawings']
+    new_names = {n.lower() for n in new_items}
+    replaced = [n for n in old_items if n.lower() in new_names or _is_stale_target_file(n)]
+
+    backup_dir = _new_sibling_dir(dst_dir)
+    backed_up, published = [], []
+    try:
+        for name in replaced:
+            os.rename(os.path.join(dst_dir, name), os.path.join(backup_dir, name))
+            backed_up.append(name)
+        for name in new_items:
+            os.rename(os.path.join(stage_dir, name), os.path.join(dst_dir, name))
+            published.append(name)
+    except OSError:
+        try:
+            for name in published:
+                os.rename(os.path.join(dst_dir, name), os.path.join(stage_dir, name))
+            for name in backed_up:
+                os.rename(os.path.join(backup_dir, name), os.path.join(dst_dir, name))
+            os.rmdir(backup_dir)
+        except OSError as undo_exc:
+            write_log(f"[UYARI] Eski model geri konamadi ({undo_exc}); dosyalar burada: {backup_dir}")
+        raise
+    shutil.rmtree(backup_dir, ignore_errors=True)
+
+
 def downgrade_model_folder(src_dir, dst_dir, progress_cb=None, options=None, log_cb=None):
     global _LOG_SINK
     _LOG_SINK = log_cb
@@ -1868,21 +1922,23 @@ def _downgrade_model_folder_impl(src_dir, dst_dir, progress_cb=None, options=Non
     if not src_db1_name:
         raise FileNotFoundError(f"Secilen klasorde Tekla model veritabani (.db1) bulunamadi: {src_dir}")
 
-    src_model_name = src_db1_name[:-4]
     dst_model_name = os.path.basename(dst_dir.rstrip("\\/"))
 
-    os.makedirs(dst_dir, exist_ok=True)
-    # Clean stale DB, lock, and assert files if overwriting an existing folder
-    for existing in os.listdir(dst_dir):
-        low_ex = existing.lower()
-        if low_ex.endswith(('.db1', '.db2')) or low_ex in ('db.idrm', 'xslib.idrm', 'assert.log', '.locked'):
-            try:
-                p_ex = os.path.join(dst_dir, existing)
-                if os.path.isfile(p_ex):
-                    os.remove(p_ex)
-            except Exception:
-                pass
+    # Convert next to the target; an existing model there is only replaced after a full success
+    stage_dir = _new_sibling_dir(dst_dir)
+    try:
+        stats = _convert_model_files(src_dir, stage_dir, src_db1_name, dst_model_name, opt, report)
+        _publish_staged_model(stage_dir, dst_dir)
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
+    stats['dst_dir'] = dst_dir
+    report(100, "Donusturme basariyla tamamlandi (Tekla Structures v19.0 / DB v7.82)!")
+    return stats
 
+
+def _convert_model_files(src_dir, dst_dir, src_db1_name, dst_model_name, opt, report):
+    """Write the complete v19 model into the empty folder dst_dir and return its statistics."""
+    src_model_name = src_db1_name[:-4]
     src_xslib1 = os.path.join(src_dir, "xslib.db1")
     xslib_custom_names = extract_xslib_custom_component_names(src_xslib1)
     if xslib_custom_names:
@@ -1995,7 +2051,10 @@ def _downgrade_model_folder_impl(src_dir, dst_dir, progress_cb=None, options=Non
     with open(os.path.join(dst_dir, "options.ini"), "wb") as f:
         f.write(b"")
 
-    report(100, "Donusturme basariyla tamamlandi (Tekla Structures v19.0 / DB v7.82)!")
+    drawings_skipped = count_drawings(src_dir)
+    if drawings_skipped:
+        write_log(f"[UYARI] {drawings_skipped} cizim v19'a aktarilmadi.")
+
     return {
         'dst_dir': dst_dir,
         'model_name': dst_model_name,
@@ -2012,4 +2071,5 @@ def _downgrade_model_folder_impl(src_dir, dst_dir, progress_cb=None, options=Non
         'grids': stats_main['grids'],
         'views': stats_main.get('views', 0),
         'objects': stats_main['objects'],
+        'drawings_skipped': drawings_skipped,
     }
