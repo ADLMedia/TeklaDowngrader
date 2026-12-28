@@ -2,6 +2,13 @@
 
 Tüm önemli değişiklikler bu dosyada belgelenir.
 
+## [v1.1.2] — 2026-12-28
+
+### Düzeltmeler
+- **"Model on disk is corrupted" hatası:** Başlığında aktif domain listesi bulunan modellerde ID tablosunun ilk ID'si sabit `4096` ile eziliyordu. Artık kaynaktaki değer korunur.
+- **Yeni kayıtların ID'leri:** Dönüşümde eklenen kayıtlara ID tablosunun dışından (1000'den başlayarak) numara verilebiliyordu; artık tablo içindeki boş ID'ler kullanılır.
+- **Güvenlik kontrolü:** ID tablosu okunamaz veya doğru aktarılamazsa dönüşüm bozuk model üretmek yerine hata vererek durur.
+
 ## [v1.1.1] — 2026-12-22
 
 ### Düzeltmeler

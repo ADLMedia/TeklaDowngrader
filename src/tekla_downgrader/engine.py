@@ -264,10 +264,51 @@ def update_idrm_maxid(idrm_path, max_id, domain_guid=None):
     write_gzip(idrm_path, idrm_bytes)
 
 
+def _find_chunk_table(u):
+    """Index of the (5, cnt) pair that starts the chunk table in the domain header ints, or None.
+
+    The active domain list in front of it can itself contain a 5, so prefer the position where
+    first_id + 32 * cnt matches the end ID stored behind the table.
+    """
+    end_dom = 5 + (u[4] - 1) * 6
+    fallback = None
+    for idx in range(max(end_dom, 5), len(u) - 1):
+        cnt = u[idx + 1]
+        if u[idx] != 5 or cnt <= 0 or idx + 2 + 2 * cnt > len(u):
+            continue
+        end_pos = idx + 3 + 2 * cnt
+        if idx > end_dom and end_pos < len(u) and u[idx - 1] + 32 * cnt == u[end_pos] & 0x3FFFFFFF:
+            return idx
+        if fallback is None and idx < end_dom + 20:
+            fallback = idx
+    return fallback
+
+
+def _chunk_id_range(dom_bytes):
+    """(first_id, end_id) covered by the chunk table; IDs outside it belong to no domain."""
+    u = struct.unpack_from(f'<{len(dom_bytes) // 4}i', dom_bytes)
+    idx = _find_chunk_table(u) if len(u) > 5 else None
+    if idx is None:
+        return None
+    return u[idx - 1], u[idx - 1] + 32 * u[idx + 1]
+
+
+def _free_ids(id_range, used):
+    """Yield unused IDs, first inside the chunk table and only then from 1000 up."""
+    for rid in range(*id_range):
+        if rid > 0 and rid not in used:
+            yield rid
+    rid = 1000
+    while True:
+        if rid not in used and not id_range[0] <= rid < id_range[1]:
+            yield rid
+        rid += 1
+
+
 def _normalize_domain_header(dom_bytes):
     # Tekla 2026 writes u[3] = 269..285 (0x10d..0x11d) and adds active domain list / alignment integers before the chunk table.
     # Tekla v19.0 requires u[3] == 13 (0x0d), exactly (n_dom - 1) domain entries (6 ints each, starting at index 5),
-    # chunk_page_size (4096) at end_dom, followed by (5, cnt) at end_dom + 1 (domain.c, line 3746 & 1602).
+    # the first ID of the chunk table at end_dom (4096 in new models, higher once IDs have moved on), followed by (5, cnt) at end_dom + 1 (domain.c, line 3746 & 1602).
     if len(dom_bytes) < 24:
         return dom_bytes
     n_ints = len(dom_bytes) // 4
@@ -284,19 +325,14 @@ def _normalize_domain_header(dom_bytes):
             u[pos] = i + 1
 
     # 2. Domain kayıtları bittikten (end_dom) sonra chunk tablosunun (5, cnt) başlangıcını bul
-    # Tekla 19 formatında end_dom noktasında TAM OLARAK 4096 (chunk page size) ve ardından (5, cnt) gelmelidir.
+    # Tekla 19 formatında end_dom noktasında tek bir int (chunk tablosunun ilk ID'si) ve ardından (5, cnt) gelmelidir.
     end_dom = 5 + (n_dom - 1) * 6
-    actual_5_idx = None
-    for idx in range(end_dom, min(end_dom + 20, len(u) - 2)):
-        if u[idx] == 5 and 0 < u[idx + 1] < len(u):
-            cnt = u[idx + 1]
-            if idx + 2 + 2 * cnt <= len(u):
-                actual_5_idx = idx
-                break
+    actual_5_idx = _find_chunk_table(u)
 
     if actual_5_idx is not None and actual_5_idx > end_dom + 1:
-        # end_dom ile actual_5_idx arasındaki Tekla 2026 hizalama/aktif domain int'lerini tek bir 4096 ile değiştir
-        u[end_dom : actual_5_idx] = [4096]
+        # Aktif domain listesini at, (5, cnt) öncesindeki ilk ID'yi koru: her chunk 32 ID'dir, ilk ID kayarsa
+        # nesneler yanlış domain'e düşer ve Tekla 19 "Model on disk is corrupted" verir.
+        u[end_dom : actual_5_idx] = [u[actual_5_idx - 1]]
 
     # 3. Chunk tablosundaki d_id == 0 olan boş blokları düzelt (domain.c assertion line 1602)
     idx_5 = end_dom + 1
@@ -742,7 +778,13 @@ def convert_db1_or_xslib(in_path, out_path, is_xslib=False, options=None, xslib_
     if dom_idx == -1:
         raise ValueError("Domain basligi (0xdbc0cebc) bulunamadi!")
     d1_guid = h26[dom_idx + 28 : dom_idx + 44] if len(h26) >= dom_idx + 44 else b'\x00' * 16
-    h19 = b'Xsteel\x81 7.82' + struct.pack('<I', 1) + _normalize_domain_header(h26[dom_idx:])
+    id_range = _chunk_id_range(h26[dom_idx:])
+    if id_range is None:
+        raise ValueError(f"[{tag}] ID tablosu okunamadi (DB v{db_version}); bozuk model uretmemek icin durduruldu.")
+    dom19 = _normalize_domain_header(h26[dom_idx:])
+    if _chunk_id_range(dom19) != id_range:
+        raise ValueError(f"[{tag}] ID tablosu dogru aktarilamadi (DB v{db_version}); bozuk model uretmemek icin durduruldu.")
+    h19 = b'Xsteel\x81 7.82' + struct.pack('<I', 1) + dom19
 
     # Copy base tables 0..n_v19-1 dynamically by table_type_id (fallback to index i for legacy tables 0..26)
     t19 = []
@@ -792,13 +834,11 @@ def convert_db1_or_xslib(in_path, out_path, is_xslib=False, options=None, xslib_
         for item in spare_pool:
             used_rids.add(item[1])
             yield item
-        next_candidate = 1000
         default_ev = struct.pack('<2I', 1, 0)
-        while True:
-            while next_candidate in used_rids or next_candidate in seen_spare:
-                next_candidate += 1
-            used_rids.add(next_candidate)
-            yield (4, next_candidate, default_ev)
+        source_ids = {struct.unpack_from('<I', p, 0)[0] for t in t26 for _, p, _ in t['rows'] if len(p) >= 4}
+        for rid in _free_ids(id_range, used_rids | source_ids):
+            used_rids.add(rid)
+            yield (4, rid, default_ev)
 
     spare_iter = _spare_gen()
 

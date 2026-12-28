@@ -20,7 +20,7 @@ from tekla_downgrader import engine as td  # noqa: E402
 
 class TestVersionAndResolution(unittest.TestCase):
     def test_version_constant(self):
-        self.assertEqual(__version__, "1.1.1")
+        self.assertEqual(__version__, "1.1.2")
 
     def test_parse_db_version(self):
         self.assertEqual(td.parse_db_version(b"Xsteel\x85 9.66 abc"), ("9.66", (9, 66)))
@@ -94,6 +94,32 @@ class TestComponentSupportAndHelpers(unittest.TestCase):
         up = td._upgrade_guid_to_v19(raw)
         self.assertEqual(len(up), len(raw))
         self.assertTrue(up.startswith(b'ID6800C507-0002-1DE4-3137-343438383039\x00'))
+
+    def test_domain_header_keeps_first_chunk_id(self):
+        first_id, chunks = 1827264, [1, 2, 1]
+        end_id = first_id + 32 * len(chunks)
+        domains = [0] * 12
+        tail = [5, len(chunks), *chunks, 0, 32, -32, 3, end_id, 0, 0, end_id - 32, 2]
+        for extra in ([], [2, 0], [1, 2, 0]):
+            src = [-607207236, 0, 1, 29, 3, *domains, *extra, first_id, *tail]
+            out = td._normalize_domain_header(struct.pack(f'<{len(src)}i', *src))
+            u = struct.unpack(f'<{len(out) // 4}i', out)
+            self.assertEqual(u[3], 13)
+            self.assertEqual(list(u[17:]), [first_id, *tail])
+
+    def test_chunk_table_found_behind_list_containing_5(self):
+        first_id, cnt = 9063328, 20
+        end_id = first_id + 32 * cnt
+        extra = [5, 9, 0]
+        src = [-607207236, 0, 1, 285, 3, *[0] * 12, *extra, first_id, 5, cnt, *[1] * cnt, *[0] * cnt, 3, end_id, 0, 0]
+        raw = struct.pack(f'<{len(src)}i', *src)
+        self.assertEqual(td._chunk_id_range(raw), (first_id, end_id))
+        self.assertEqual(td._chunk_id_range(td._normalize_domain_header(raw)), (first_id, end_id))
+        self.assertIsNone(td._chunk_id_range(struct.pack('<10i', -607207236, 0, 1, 29, 1, 7, 7, 7, 7, 7)))
+
+    def test_free_ids_stay_inside_chunk_table(self):
+        gen = td._free_ids((9600, 9603), {9601})
+        self.assertEqual([next(gen) for _ in range(3)], [9600, 9602, 1000])
 
     def test_find_primary_db1_and_guards(self):
         tmp = tempfile.mkdtemp(prefix='td_unit_')
